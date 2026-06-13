@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market Analysis Journal</title>
+<style>
+  :root {
+    --bg: #2a2a2a;
+    --bg-card: #333333;
+    --bg-panel: #3a3a3a;
+    --bg-input: #404040;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dark: #9a7a2e;
+    --teal: #2a9d8f;
+    --teal-light: #3bbcac;
+    --navy: #1a3a5c;
+    --navy-light: #22507a;
+    --green: #4caf7d;
+    --red: #e05c5c;
+    --text: #e8e4d9;
+    --text-muted: #9a9485;
+    --text-dim: #6a6460;
+    --border: #4a4540;
+    --border-gold: rgba(201,168,76,0.3);
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+  /* HEADER */
+  .header { background: linear-gradient(135deg, #1e1e1e 0%, #2a2a2a 50%, #1a2a1a 100%); border-bottom: 1px solid var(--border-gold); padding: 0 2rem; position: sticky; top: 0; z-index: 100; }
+  .header-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--gold), var(--gold-dark)); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .logo-text { font-size: 18px; font-weight: 700; color: var(--gold-light); letter-spacing: 0.5px; }
+  .logo-sub { font-size: 11px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .btn { padding: 8px 16px; border-radius: var(--radius); border: none; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s; }
+  .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: #1a1500; }
+  .btn-gold:hover { background: linear-gradient(135deg, var(--gold-light), var(--gold)); }
+  .btn-outline { background: transparent; border: 1px solid var(--border-gold); color: var(--gold); }
+  .btn-outline:hover { background: rgba(201,168,76,0.1); }
+  .btn-danger { background: rgba(224,92,92,0.15); border: 1px solid rgba(224,92,92,0.4); color: var(--red); }
+  .btn-danger:hover { background: rgba(224,92,92,0.25); }
+  .admin-badge { background: rgba(201,168,76,0.15); border: 1px solid var(--border-gold); color: var(--gold); padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; }
+
+  /* LOGIN MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+  .modal-overlay.hidden { display: none; }
+  .modal { background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: var(--radius-lg); padding: 2rem; width: 360px; max-width: 90vw; }
+  .modal h2 { color: var(--gold-light); font-size: 20px; margin-bottom: 4px; }
+  .modal p { color: var(--text-muted); font-size: 13px; margin-bottom: 1.5rem; }
+  .form-group { margin-bottom: 1rem; }
+  .form-group label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; letter-spacing: 0.5px; text-transform: uppercase; }
+  .form-group input { width: 100%; background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; color: var(--text); font-size: 14px; outline: none; transition: border 0.2s; }
+  .form-group input:focus { border-color: var(--gold); }
+  .error-msg { color: var(--red); font-size: 12px; margin-top: 8px; display: none; }
+  .modal-logo { width: 56px; height: 56px; background: linear-gradient(135deg, var(--gold), var(--gold-dark)); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 1.5rem; }
+
+  /* MAIN LAYOUT */
+  .main { max-width: 1400px; margin: 0 auto; padding: 1.5rem 2rem; }
+
+  /* STATS BAR */
+  .stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+  .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; }
+  .stat-label { font-size: 11px; color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 4px; }
+  .stat-value { font-size: 22px; font-weight: 700; color: var(--gold-light); }
+  .stat-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+  /* UPLOAD AREA */
+  .upload-panel { background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.5rem; display: none; }
+  .upload-panel.visible { display: block; }
+  .upload-panel h3 { color: var(--gold-light); font-size: 15px; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+  .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .upload-box { border: 2px dashed var(--border); border-radius: var(--radius); padding: 1.5rem; text-align: center; cursor: pointer; transition: all 0.2s; position: relative; background: var(--bg-panel); }
+  .upload-box:hover { border-color: var(--gold); background: rgba(201,168,76,0.05); }
+  .upload-box.pre-box { border-color: rgba(42,157,143,0.4); }
+  .upload-box.post-box { border-color: rgba(201,168,76,0.3); }
+  .upload-box input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-box .ub-icon { font-size: 32px; margin-bottom: 8px; }
+  .upload-box .ub-label { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .upload-box .ub-hint { font-size: 11px; color: var(--text-muted); }
+  .pre-box .ub-label { color: var(--teal-light); }
+  .post-box .ub-label { color: var(--gold-light); }
+  .upload-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+  .upload-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 1rem; }
+  .char-count { font-size: 11px; color: var(--text-dim); }
+  .preview-thumb { position: relative; margin-top: 8px; }
+  .preview-thumb img { width: 100%; max-height: 150px; object-fit: cover; border-radius: 6px; }
+  .preview-thumb .rm-btn { position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.7); border: none; border-radius: 50%; width: 24px; height: 24px; color: white; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+
+  /* FILTERS */
+  .filters { display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .filter-group { display: flex; align-items: center; gap: 8px; }
+  .filter-label { font-size: 12px; color: var(--text-muted); }
+  select, input[type=date], input[type=month] { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 7px 10px; color: var(--text); font-size: 13px; outline: none; cursor: pointer; }
+  select:focus, input[type=date]:focus { border-color: var(--gold); }
+  .search-input { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 7px 12px; color: var(--text); font-size: 13px; outline: none; width: 200px; }
+  .search-input:focus { border-color: var(--gold); }
+  .filter-sep { width: 1px; height: 28px; background: var(--border); margin: 0 4px; }
+
+  /* ENTRIES */
+  .entries-grid { display: flex; flex-direction: column; gap: 16px; }
+  .day-group { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  .day-header { padding: 12px 16px; background: rgba(201,168,76,0.08); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; }
+  .day-header-left { display: flex; align-items: center; gap: 10px; }
+  .day-date { font-size: 16px; font-weight: 700; color: var(--gold-light); }
+  .day-weekday { font-size: 12px; color: var(--text-muted); background: var(--bg-panel); padding: 2px 8px; border-radius: 4px; }
+  .day-count { font-size: 11px; color: var(--text-muted); }
+  .day-chevron { color: var(--text-muted); font-size: 18px; transition: transform 0.2s; }
+  .day-chevron.open { transform: rotate(180deg); }
+  .day-entries { padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .entry-card { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: border-color 0.2s; }
+  .entry-card:hover { border-color: var(--border-gold); }
+  .entry-top { padding: 10px 14px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .entry-meta { flex: 1; }
+  .entry-time { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+  .entry-notes { font-size: 13px; color: var(--text); line-height: 1.5; }
+  .entry-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .tag { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 600; letter-spacing: 0.3px; }
+  .tag-pre { background: rgba(42,157,143,0.2); color: var(--teal-light); border: 1px solid rgba(42,157,143,0.3); }
+  .tag-post { background: rgba(201,168,76,0.15); color: var(--gold-light); border: 1px solid var(--border-gold); }
+  .tag-market { background: rgba(26,58,92,0.6); color: #6ab0e8; border: 1px solid rgba(100,160,220,0.3); }
+  .entry-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .icon-btn { background: transparent; border: none; cursor: pointer; width: 30px; height: 30px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: var(--text-muted); transition: all 0.15s; }
+  .icon-btn:hover { background: var(--bg-panel); color: var(--text); }
+  .icon-btn.del:hover { color: var(--red); }
+  .screenshots-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid var(--border); }
+  .screenshot-panel { padding: 10px 14px; }
+  .screenshot-panel:first-child { border-right: 1px solid var(--border); }
+  .ss-label { font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .ss-label.pre { color: var(--teal-light); }
+  .ss-label.post { color: var(--gold-light); }
+  .ss-img-wrap { border-radius: 6px; overflow: hidden; background: var(--bg-panel); cursor: zoom-in; }
+  .ss-img-wrap img { width: 100%; display: block; max-height: 220px; object-fit: cover; transition: opacity 0.2s; }
+  .ss-img-wrap img:hover { opacity: 0.85; }
+  .ss-empty { color: var(--text-dim); font-size: 12px; font-style: italic; padding: 8px 0; }
+
+  /* LIGHTBOX */
+  .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 2000; display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
+  .lightbox.hidden { display: none; }
+  .lightbox img { max-width: 95vw; max-height: 95vh; border-radius: var(--radius); object-fit: contain; }
+  .lightbox-close { position: fixed; top: 16px; right: 20px; background: rgba(255,255,255,0.1); border: none; color: white; font-size: 28px; cursor: pointer; width: 40px; height: 40px; border-radius: 50%; }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 4rem 2rem; color: var(--text-muted); }
+  .empty-state .es-icon { font-size: 52px; margin-bottom: 1rem; opacity: 0.4; }
+  .empty-state h3 { font-size: 18px; color: var(--text); margin-bottom: 8px; }
+  .empty-state p { font-size: 14px; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: var(--radius); padding: 12px 18px; font-size: 13px; color: var(--gold-light); z-index: 3000; transform: translateY(80px); opacity: 0; transition: all 0.3s; pointer-events: none; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* TEXTAREA */
+  textarea { width: 100%; background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; color: var(--text); font-size: 13px; font-family: inherit; outline: none; resize: vertical; transition: border 0.2s; }
+  textarea:focus { border-color: var(--gold); }
+
+  /* CONFIRM DIALOG */
+  .confirm-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1500; display: flex; align-items: center; justify-content: center; }
+  .confirm-overlay.hidden { display: none; }
+  .confirm-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; width: 300px; text-align: center; }
+  .confirm-box h4 { color: var(--text); margin-bottom: 8px; font-size: 16px; }
+  .confirm-box p { color: var(--text-muted); font-size: 13px; margin-bottom: 1.2rem; }
+  .confirm-btns { display: flex; gap: 10px; justify-content: center; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+  @media (max-width: 700px) {
+    .stats-bar { grid-template-columns: 1fr 1fr; }
+    .upload-grid { grid-template-columns: 1fr; }
+    .upload-meta { grid-template-columns: 1fr; }
+    .screenshots-row { grid-template-columns: 1fr; }
+    .screenshot-panel:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+    .main { padding: 1rem; }
+    .header-inner { flex-wrap: wrap; height: auto; padding: 10px 0; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <div class="modal-logo">📊</div>
+    <h2>Admin Login</h2>
+    <p>Enter your credentials to upload and manage analysis.</p>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="Enter username" autocomplete="username" />
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password" />
+    </div>
+    <div class="error-msg" id="loginError">❌ Invalid username or password.</div>
+    <div style="display:flex; gap:10px; margin-top:1rem;">
+      <button class="btn btn-gold" style="flex:1;" onclick="doLogin()">Login as Admin</button>
+      <button class="btn btn-outline" onclick="closeLogin()">View Only</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="confirm-overlay hidden" id="confirmOverlay">
+  <div class="confirm-box">
+    <h4>Delete Entry?</h4>
+    <p>This will permanently remove this analysis entry and its screenshots.</p>
+    <div class="confirm-btns">
+      <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+      <button class="btn btn-outline" onclick="cancelDelete()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox hidden" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightboxImg" src="" alt="Screenshot" />
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">📈</div>
+      <div>
+        <div class="logo-text">Market Analysis Journal</div>
+        <div class="logo-sub">Daily Pre &amp; Post Market Tracker</div>
+      </div>
+    </div>
+    <div class="header-right" id="headerRight">
+      <button class="btn btn-outline" onclick="openLogin()">🔐 Admin Login</button>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+  <!-- Stats -->
+  <div class="stats-bar" id="statsBar">
+    <div class="stat-card">
+      <div class="stat-label">Total Entries</div>
+      <div class="stat-value" id="statTotal">0</div>
+      <div class="stat-sub">Analysis sessions</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">This Month</div>
+      <div class="stat-value" id="statMonth">0</div>
+      <div class="stat-sub" id="statMonthLabel">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Pre-Market</div>
+      <div class="stat-value" id="statPre">0</div>
+      <div class="stat-sub">Screenshots</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Post-Market</div>
+      <div class="stat-value" id="statPost">0</div>
+      <div class="stat-sub">Screenshots</div>
+    </div>
+  </div>
+
+  <!-- Upload Panel (admin only) -->
+  <div class="upload-panel" id="uploadPanel">
+    <h3>📤 Add New Analysis Entry</h3>
+    <div class="upload-meta" style="margin-bottom:1rem;">
+      <div class="form-group" style="margin:0;">
+        <label>Date</label>
+        <input type="date" id="uploadDate" style="width:100%;" />
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label>Market / Instrument Tag</label>
+        <input type="text" id="uploadTag" placeholder="e.g. NIFTY, BANKNIFTY, SENSEX" style="width:100%; background:var(--bg-input); border:1px solid var(--border); border-radius:var(--radius); padding:10px 12px; color:var(--text); font-size:13px; outline:none;" />
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:1rem;">
+      <label>Notes / Observations</label>
+      <textarea id="uploadNotes" rows="3" placeholder="Key levels, setups, trade idea, market context..."></textarea>
+    </div>
+    <div class="upload-grid">
+      <div class="upload-box pre-box" id="preUploadBox">
+        <input type="file" accept="image/*" id="preFileInput" onchange="handleFileSelect('pre', this)" />
+        <div class="ub-icon">🌅</div>
+        <div class="ub-label">Pre-Market Screenshot</div>
+        <div class="ub-hint">Before market open • Charts, levels, setup</div>
+        <div class="preview-thumb" id="prePreview" style="display:none;"></div>
+      </div>
+      <div class="upload-box post-box" id="postUploadBox">
+        <input type="file" accept="image/*" id="postFileInput" onchange="handleFileSelect('post', this)" />
+        <div class="ub-icon">🌆</div>
+        <div class="ub-label">Post-Market Screenshot</div>
+        <div class="ub-hint">After market close • Result, P&L, review</div>
+        <div class="preview-thumb" id="postPreview" style="display:none;"></div>
+      </div>
+    </div>
+    <div class="upload-actions">
+      <span class="char-count" id="uploadStatus">Select at least one screenshot to save</span>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-outline" onclick="clearUploadForm()">Clear</button>
+        <button class="btn btn-gold" onclick="saveEntry()">💾 Save Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <div class="filter-group">
+      <span class="filter-label">🔍</span>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search notes or tags..." oninput="renderEntries()" />
+    </div>
+    <div class="filter-sep"></div>
+    <div class="filter-group">
+      <span class="filter-label">Month:</span>
+      <input type="month" id="filterMonth" onchange="renderEntries()" />
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Type:</span>
+      <select id="filterType" onchange="renderEntries()">
+        <option value="all">All entries</option>
+        <option value="pre">Has Pre-Market</option>
+        <option value="post">Has Post-Market</option>
+        <option value="both">Has Both</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Sort:</span>
+      <select id="sortOrder" onchange="renderEntries()">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+      </select>
+    </div>
+    <button class="btn btn-outline" style="padding:7px 12px; font-size:12px;" onclick="clearFilters()">↺ Clear</button>
+  </div>
+
+  <!-- Entries -->
+  <div class="entries-grid" id="entriesContainer">
+    <div class="empty-state">
+      <div class="es-icon">📊</div>
+      <h3>No Analysis Yet</h3>
+      <p>Login as admin to start uploading your daily market analysis screenshots.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+// ─── CONFIG ────────────────────────────────────────────────────────────────
+// ⚠️ CHANGE THESE BEFORE DEPLOYING
+const ADMIN_USERNAME = 'godlandgadekar06@gmail.com';
+const ADMIN_PASSWORD = 'GODL@Nd06';
+// ───────────────────────────────────────────────────────────────────────────
+
+let isAdmin = false;
+let entries = [];
+let pendingDeleteId = null;
+let preFileData = null;
+let postFileData = null;
+
+const STORAGE_KEY = 'mj_entries_v1';
+
+// ─── INIT ──────────────────────────────────────────────────────────────────
+function init() {
+  loadEntries();
+  setTodayDate();
+  renderStats();
+  renderEntries();
+  const now = new Date();
+  document.getElementById('filterMonth').value = now.toISOString().slice(0,7);
+}
+
+function setTodayDate() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('uploadDate').value = today;
+}
+
+// ─── STORAGE ───────────────────────────────────────────────────────────────
+function loadEntries() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    entries = raw ? JSON.parse(raw) : [];
+  } catch(e) { entries = []; }
+}
+
+function saveEntries() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); } catch(e) {
+    showToast('⚠️ Storage full! Consider exporting old entries.');
+  }
+}
+
+// ─── AUTH ──────────────────────────────────────────────────────────────────
+function openLogin() {
+  document.getElementById('loginModal').classList.remove('hidden');
+  document.getElementById('loginUser').focus();
+}
+
+function closeLogin() {
+  document.getElementById('loginModal').classList.add('hidden');
+  document.getElementById('loginError').style.display = 'none';
+}
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if(u === ADMIN_USERNAME && p === ADMIN_PASSWORD) {
+    isAdmin = true;
+    closeLogin();
+    updateAdminUI();
+    showToast('✅ Welcome back, Admin!');
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+  }
+}
+
+function doLogout() {
+  isAdmin = false;
+  updateAdminUI();
+  showToast('👋 Logged out.');
+}
+
+function updateAdminUI() {
+  const hr = document.getElementById('headerRight');
+  if(isAdmin) {
+    hr.innerHTML = `<span class="admin-badge">🛡 Admin</span><button class="btn btn-danger" onclick="doLogout()">Logout</button>`;
+    document.getElementById('uploadPanel').classList.add('visible');
+  } else {
+    hr.innerHTML = `<button class="btn btn-outline" onclick="openLogin()">🔐 Admin Login</button>`;
+    document.getElementById('uploadPanel').classList.remove('visible');
+  }
+  renderEntries();
+}
+
+document.getElementById('loginPass').addEventListener('keydown', e => {
+  if(e.key === 'Enter') doLogin();
+});
+
+// ─── FILE HANDLING ─────────────────────────────────────────────────────────
+function handleFileSelect(type, input) {
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const data = e.target.result;
+    if(type === 'pre') { preFileData = data; showPreview('pre', data); }
+    else { postFileData = data; showPreview('post', data); }
+    updateUploadStatus();
+  };
+  reader.readAsDataURL(file);
+}
+
+function showPreview(type, src) {
+  const box = document.getElementById(type === 'pre' ? 'prePreview' : 'postPreview');
+  box.style.display = 'block';
+  box.innerHTML = `<img src="${src}" alt="Preview"><button class="rm-btn" onclick="removeFile('${type}')">✕</button>`;
+}
+
+function removeFile(type) {
+  if(type === 'pre') {
+    preFileData = null;
+    document.getElementById('prePreview').style.display = 'none';
+    document.getElementById('prePreview').innerHTML = '';
+    document.getElementById('preFileInput').value = '';
+  } else {
+    postFileData = null;
+    document.getElementById('postPreview').style.display = 'none';
+    document.getElementById('postPreview').innerHTML = '';
+    document.getElementById('postFileInput').value = '';
+  }
+  updateUploadStatus();
+}
+
+function updateUploadStatus() {
+  const s = document.getElementById('uploadStatus');
+  const parts = [];
+  if(preFileData) parts.push('Pre ✓');
+  if(postFileData) parts.push('Post ✓');
+  s.textContent = parts.length ? parts.join(' · ') + ' — ready to save' : 'Select at least one screenshot to save';
+}
+
+// ─── SAVE ENTRY ────────────────────────────────────────────────────────────
+function saveEntry() {
+  if(!isAdmin) return;
+  const date = document.getElementById('uploadDate').value;
+  const notes = document.getElementById('uploadNotes').value.trim();
+  const tag = document.getElementById('uploadTag').value.trim();
+  if(!date) { showToast('⚠️ Please select a date.'); return; }
+  if(!preFileData && !postFileData) { showToast('⚠️ Add at least one screenshot.'); return; }
+  const entry = {
+    id: Date.now().toString(),
+    date,
+    notes,
+    tag,
+    preImg: preFileData || null,
+    postImg: postFileData || null,
+    timestamp: new Date().toISOString()
+  };
+  entries.unshift(entry);
+  saveEntries();
+  clearUploadForm();
+  renderStats();
+  renderEntries();
+  showToast('✅ Entry saved successfully!');
+}
+
+function clearUploadForm() {
+  setTodayDate();
+  document.getElementById('uploadNotes').value = '';
+  document.getElementById('uploadTag').value = '';
+  removeFile('pre');
+  removeFile('post');
+}
+
+// ─── DELETE ────────────────────────────────────────────────────────────────
+function deleteEntry(id) {
+  if(!isAdmin) return;
+  pendingDeleteId = id;
+  document.getElementById('confirmOverlay').classList.remove('hidden');
+}
+
+function confirmDelete() {
+  entries = entries.filter(e => e.id !== pendingDeleteId);
+  saveEntries();
+  renderStats();
+  renderEntries();
+  document.getElementById('confirmOverlay').classList.add('hidden');
+  showToast('🗑 Entry deleted.');
+}
+
+function cancelDelete() {
+  document.getElementById('confirmOverlay').classList.add('hidden');
+  pendingDeleteId = null;
+}
+
+// ─── RENDER ENTRIES ────────────────────────────────────────────────────────
+function getFilteredEntries() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const month = document.getElementById('filterMonth').value;
+  const type = document.getElementById('filterType').value;
+  const sort = document.getElementById('sortOrder').value;
+
+  let filtered = entries.filter(e => {
+    if(search && !e.notes?.toLowerCase().includes(search) && !e.tag?.toLowerCase().includes(search)) return false;
+    if(month && !e.date.startsWith(month)) return false;
+    if(type === 'pre' && !e.preImg) return false;
+    if(type === 'post' && !e.postImg) return false;
+    if(type === 'both' && !(e.preImg && e.postImg)) return false;
+    return true;
+  });
+
+  filtered.sort((a,b) => sort === 'newest' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
+  return filtered;
+}
+
+function renderEntries() {
+  const container = document.getElementById('entriesContainer');
+  const filtered = getFilteredEntries();
+  if(!filtered.length) {
+    container.innerHTML = `<div class="empty-state"><div class="es-icon">📊</div><h3>No Entries Found</h3><p>${entries.length ? 'Try adjusting your filters.' : 'Login as admin to start uploading analysis.'}</p></div>`;
+    return;
+  }
+
+  // Group by date
+  const groups = {};
+  filtered.forEach(e => {
+    if(!groups[e.date]) groups[e.date] = [];
+    groups[e.date].push(e);
+  });
+
+  const html = Object.entries(groups).map(([date, dayEntries]) => {
+    const d = new Date(date + 'T12:00:00');
+    const weekday = d.toLocaleDateString('en-IN', { weekday: 'long' });
+    const formatted = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    const entriesHtml = dayEntries.map(e => renderEntry(e)).join('');
+    return `
+      <div class="day-group">
+        <div class="day-header" onclick="toggleDay(this)">
+          <div class="day-header-left">
+            <span class="day-date">${formatted}</span>
+            <span class="day-weekday">${weekday}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="day-count">${dayEntries.length} entr${dayEntries.length > 1 ? 'ies' : 'y'}</span>
+            <span class="day-chevron open">▾</span>
+          </div>
+        </div>
+        <div class="day-entries">${entriesHtml}</div>
+      </div>`;
+  }).join('');
+
+  container.innerHTML = html;
+}
+
+function renderEntry(e) {
+  const time = new Date(e.timestamp).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+  const tags = [];
+  if(e.preImg) tags.push(`<span class="tag tag-pre">PRE-MARKET</span>`);
+  if(e.postImg) tags.push(`<span class="tag tag-post">POST-MARKET</span>`);
+  if(e.tag) tags.push(`<span class="tag tag-market">${escHtml(e.tag)}</span>`);
+
+  const adminActions = isAdmin ? `
+    <button class="icon-btn del" onclick="deleteEntry('${e.id}')" title="Delete entry">🗑</button>` : '';
+
+  const preSection = e.preImg ? `<div class="ss-img-wrap" onclick="openLightbox('${e.id}','pre')"><img src="${e.preImg}" alt="Pre-market" loading="lazy" /></div>` : `<div class="ss-empty">No screenshot uploaded</div>`;
+  const postSection = e.postImg ? `<div class="ss-img-wrap" onclick="openLightbox('${e.id}','post')"><img src="${e.postImg}" alt="Post-market" loading="lazy" /></div>` : `<div class="ss-empty">No screenshot uploaded</div>`;
+
+  return `
+    <div class="entry-card" id="entry-${e.id}">
+      <div class="entry-top">
+        <div class="entry-meta">
+          <div class="entry-time">Saved at ${time}</div>
+          ${e.notes ? `<div class="entry-notes">${escHtml(e.notes)}</div>` : ''}
+          <div class="entry-tags">${tags.join('')}</div>
+        </div>
+        <div class="entry-actions">${adminActions}</div>
+      </div>
+      <div class="screenshots-row">
+        <div class="screenshot-panel">
+          <div class="ss-label pre">🌅 Pre-Market</div>
+          ${preSection}
+        </div>
+        <div class="screenshot-panel">
+          <div class="ss-label post">🌆 Post-Market</div>
+          ${postSection}
+        </div>
+      </div>
+    </div>`;
+}
+
+function toggleDay(header) {
+  const entries = header.nextElementSibling;
+  const chevron = header.querySelector('.day-chevron');
+  if(entries.style.display === 'none') {
+    entries.style.display = 'flex';
+    chevron.classList.add('open');
+  } else {
+    entries.style.display = 'none';
+    chevron.classList.remove('open');
+  }
+}
+
+// ─── STATS ─────────────────────────────────────────────────────────────────
+function renderStats() {
+  const now = new Date();
+  const thisMonth = now.toISOString().slice(0,7);
+  const monthLabel = now.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+  document.getElementById('statTotal').textContent = entries.length;
+  document.getElementById('statMonth').textContent = entries.filter(e => e.date.startsWith(thisMonth)).length;
+  document.getElementById('statMonthLabel').textContent = monthLabel;
+  document.getElementById('statPre').textContent = entries.filter(e => e.preImg).length;
+  document.getElementById('statPost').textContent = entries.filter(e => e.postImg).length;
+}
+
+// ─── LIGHTBOX ──────────────────────────────────────────────────────────────
+function openLightbox(id, type) {
+  const entry = entries.find(e => e.id === id);
+  if(!entry) return;
+  const src = type === 'pre' ? entry.preImg : entry.postImg;
+  if(!src) return;
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+// ─── FILTERS ───────────────────────────────────────────────────────────────
+function clearFilters() {
+  document.getElementById('searchInput').value = '';
+  const now = new Date();
+  document.getElementById('filterMonth').value = now.toISOString().slice(0,7);
+  document.getElementById('filterType').value = 'all';
+  document.getElementById('sortOrder').value = 'newest';
+  renderEntries();
+}
+
+// ─── UTILITIES ─────────────────────────────────────────────────────────────
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ESC key listeners
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') {
+    closeLightbox();
+    if(!document.getElementById('loginModal').classList.contains('hidden')) closeLogin();
+    if(!document.getElementById('confirmOverlay').classList.contains('hidden')) cancelDelete();
+  }
+});
+
+// ─── START ─────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
